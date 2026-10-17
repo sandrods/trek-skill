@@ -9,8 +9,8 @@ const POLL_MS = 3000
 const treks = atom({ plugin: 'trek', key: 'treks' } as const, [])
 const showAll = atom({ plugin: 'trek', key: 'showAll' } as const, false)
 
-// What the band and, without --all, the pane show: the trek of the checked-out branch,
-// or every open trek when the branch belongs to none.
+// What the pane shows without --all: the trek of the checked-out branch, or every open
+// trek when the branch belongs to none. The band shows only the branch's own trek.
 function inView(list: Trek[]): Trek[] {
   const open = list.filter(t => t.status === 'open')
   const current = open.filter(t => t.isCurrent)
@@ -150,7 +150,7 @@ export const register: Register = on => {
   }).catch(($, e, next) => next(e))
 
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
-    const open = inView(await read($, treks))
+    const open = inView(await read($, treks)).filter(t => t.isCurrent)
     if (e.props.hasSurvey || open.length === 0) return next(e)
 
     const { Box, Button, Text } = $.ui.resolve(e)

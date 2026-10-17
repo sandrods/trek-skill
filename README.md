@@ -54,8 +54,8 @@ superseded item keeps its handle with a one-line pointer to what replaced it.
 **The status mod** answers "where are we?" without a second record. The skill's folder
 is also a Claude Code plugin: it reads the records of the checkout a session runs in and
 draws a band above the prompt. On a `treks/<topic>/…` branch it shows that trek (cycle
-track, lead cycle, ledger progress, open questions); on any other branch, one line per
-open trek, to choose where to go. `/trek-status` opens a pane for the same treks, with
+track, lead cycle, ledger progress, open questions); on any other branch, no band.
+`/trek-status` opens a pane for that trek (off a trek branch, every open one), with
 every cycle, the lead cycle's ledger and the open questions; `--all` shows every trek.
 It draws from the files, so it cannot disagree with them.
 
