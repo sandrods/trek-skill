@@ -5,8 +5,7 @@ in one brainstorm → plan → execute → merge cycle.
 
 A **trek** is one program walked in several cycles. The skill cuts the program into
 cycles, keeps a record of where the trek stands, and walks each cycle through design,
-plan and build: the design by the [Superpowers](https://github.com/obra/superpowers)
-brainstorming skill, the plan and the build by the skill itself. It exists so that a
+plan and build, all three by the skill itself. It exists so that a
 fresh session, weeks in, can read one short file and know what to do next.
 
 ## The problem it solves
@@ -136,10 +135,9 @@ git clone https://github.com/sandrods/trek-skill ~/.claude/skills/trek
 Then `/trek start` to cut a program, `/trek continue` to pick one up in a fresh session,
 `/trek handoff` before clearing a session.
 
-Requires the [Superpowers](https://github.com/obra/superpowers) `brainstorming` skill,
-and a Claude Code build with plugin function hooks for the status mod. Plans and
-builds use no Superpowers skill: the briefs for the implementer and the final review are
-in `templates/`.
+Requires a Claude Code build with plugin function hooks for the status mod. The skill
+depends on no other skill: brainstorms are run by it, and the briefs for the implementer
+and the final review are in `templates/`.
 
 ## Where it came from
 

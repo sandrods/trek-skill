@@ -46,7 +46,7 @@ docs/treks/<topic>/
   log.md                         history — append-only
   cycles/
     1-<cycle-slug>/              created at dispatch, one per cycle
-      1-<cycle-slug>-spec.md     brainstorming's output
+      1-<cycle-slug>-spec.md     the cycle's brainstorm output
       1-<cycle-slug>-plan.md     the plan, with the ledger table
       1-<cycle-slug>-findings.md facts learned while working the cycle
     2-<cycle-slug>/
@@ -58,8 +58,8 @@ docs/treks/<topic>/
   its cycle on its own.
 - A cycle that splits gets `1a-<slug>/` and `1b-<slug>/`. Numbers are handles and
   are never reused or renumbered; a superseded cycle keeps its number and its folder.
-- Brainstorming has its own default path for single-cycle work. When dispatching it
-  for a cycle, hand it the exact target path.
+- A cycle's spec and plan are written straight to its folder, never to wherever specs
+  and plans usually go in the project.
 - A brainstorm may start from a written input. The input is not part of the trek: it
   lives wherever it was written, the spec names it under its sources, and **nothing is
   ever written to it after the brainstorm consumed it.** An input outside the repo or
@@ -190,15 +190,25 @@ it understands the problem just enough to cut it, and stops there.
 
 ## Dispatching a Cycle
 
-Take the first cycle whose dependencies all read `done`. Superpowers is used for the
-brainstorm only; the plan and the build follow this section.
+Take the first cycle whose dependencies all read `done`. The brainstorm, the plan and
+the build all follow this section.
 
 1. Create `cycles/<n>-<slug>/` with `<n>-<slug>-findings.md` from the template.
-2. Invoke superpowers:brainstorming with the entry as the scope statement, the spec's
-   target path, the rules and facts it lists as governing, and the findings file as
-   the destination for facts learned. Its `Scope` / `Out` / `Done when` pre-answer
-   brainstorming's scope check: this is one cycle because someone already cut it.
-   Brainstorming ends by offering writing-plans; do not invoke it — step 4 replaces it.
+2. **Brainstorm** the cycle into `<n>-<slug>-spec.md`. The entry is the scope
+   statement; its `Scope` / `Out` / `Done when` are settled — this is one cycle because
+   someone already cut it, so never re-scope or decompose here. Read the governing
+   rules and facts it lists and the code it touches. Then:
+   - **Ask the design questions, one at a time**, preferring multiple choice. Start
+     with the entry's `Unknowns`.
+   - **Propose 2–3 approaches** with trade-offs and a recommendation.
+   - **Present the design in sections** sized to their complexity, getting approval on
+     each before the next.
+   - **Write the spec**: sources (including any written input), the design, governing
+     rules cited by handle, what is out. Facts about systems the project does not own
+     go to the findings file, not the spec. Re-read it for placeholders, contradictions
+     and anything outside the entry's `Scope`, and fix them.
+   - **Commit it and ask your human partner to review the file.** Changes they ask
+     for are made and committed before moving on.
 3. When the spec is committed, run Mode 2 (status → `spec`).
 4. **Plan.** Once the spec is approved, write `<n>-<slug>-plan.md` yourself from
    `templates/plan.md`. Commit it, run Mode 2 (status → `plan`), and ask your human
@@ -339,7 +349,7 @@ routinely finds drift, the in-the-moment discipline is what needs fixing.
 - "This task is small, I'll implement it here instead of dispatching"
 - "The plan would be clearer with the code written out"
 - "The cycle is superseded, I'll remove the entry to keep the file clean"
-- "Brainstorming has its own default path, I'll let it save there"
+- "Specs usually go in docs/specs, I'll save it there"
 - "The input doc is the natural place for this new decision"
 - "It's a little stale, I'll bring it up to date at the end"
 - "The session is ending, but it's all in the transcript"
@@ -347,7 +357,7 @@ routinely finds drift, the in-the-moment discipline is what needs fixing.
 In order: hand off to this skill · split in place · stop · keep it coarse · replace ·
 one line, pointer to the findings file · write the findings file · dispatch it ·
 the spec holds the decisions, the implementer the code · keep the handle ·
-pass the target path · the input is frozen, this goes in `trek.md` · update now · a
+write it in the cycle folder · the input is frozen, this goes in `trek.md` · update now · a
 transcript is not a record, run Mode 4.
 
 ## Common Mistakes
