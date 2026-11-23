@@ -34,6 +34,31 @@ Two facts about the records govern everything below:
 **Not for:** single-cycle work · task tracking within one plan · a roadmap of
 unrelated features.
 
+## Altitude
+
+A trek is a landing: it starts high, with much unknown, and descends one level at a
+time, over sessions. Each level stays open while it is worked, and decides only what
+belongs to it. Carrying unknowns is the point of a high level, not a gap in the work.
+
+| Level | Where | Decides | Parks one level down |
+|---|---|---|---|
+| Program | Start | what and why; cycle boundaries, order, what blocks what | into the cycle's `Unknowns` |
+| Cycle | Dispatching step 2 (brainstorm) | the behaviour and the shape of the design | into the spec's `Left to plan or build` |
+| Plan | Dispatching step 4 | the tasks, their files, the behaviours to test | into the task, for the implementer |
+| Build | Dispatching steps 5–7 | the code, the values, the details | — |
+
+- **Before every question, check the level:** does the answer change something this
+  level decides? If not, do not ask. Park it one level down, in that level's record,
+  with a default when one is obvious, and keep going.
+- **A value is never a gate.** IDs, names, units, settings, which environment talks to
+  which: they change nothing above the build and can change after it. A question that
+  only blocks going live does not block building.
+- **Say what you parked.** A turn that parked something ends with one line:
+  `Parked: <item> → <where>`. It lets your human partner catch a wrong parking (an
+  item that does change this level) at a glance, instead of having to watch the whole
+  conversation for drift. Spotting drift is the costliest thing this skill can ask of
+  them.
+
 ## Layout
 
 Every trek lives in one folder under the trek root. The root is `docs/treks/` unless
@@ -175,9 +200,10 @@ it understands the problem just enough to cut it, and stops there.
 
 1. **Read the sources** — the request, any written input, the repo. Copy an
    out-of-repo or gitignored input into the trek folder.
-2. **Ask boundary questions, one at a time.** In, out, what blocks what. Every field
-   in `templates/trek.md` is answerable without knowing how anything gets built — a
-   question needing implementation detail belongs to that cycle's own brainstorm.
+2. **Ask boundary questions, one at a time.** In, out, what blocks what: the Program
+   level (see Altitude). Every field in `templates/trek.md` is answerable without
+   knowing how anything gets built. A question about how a cycle works, or about a
+   value, is parked in that cycle's `Unknowns` (or left to its build), never asked.
 3. **Present 2–3 candidate cuts** with trade-offs and a recommendation. Where you cut
    is a design decision; get approval before writing.
 4. **Cut the trek line** `treks/<topic>/main` from the project's main line, in its
@@ -198,13 +224,15 @@ the build all follow this section.
    statement; its `Scope` / `Out` / `Done when` are settled — this is one cycle because
    someone already cut it, so never re-scope or decompose here. Read the governing
    rules and facts it lists and the code it touches. Then:
-   - **Ask the design questions, one at a time**, preferring multiple choice. Start
-     with the entry's `Unknowns`.
+   - **Ask the design questions, one at a time**, preferring multiple choice: the
+     Cycle level (see Altitude). Start with the entry's `Unknowns`; one that turns out
+     to be a value or a plan detail is parked, not asked.
    - **Propose 2–3 approaches** with trade-offs and a recommendation.
    - **Present the design in sections** sized to their complexity, getting approval on
      each before the next.
    - **Write the spec**: sources (including any written input), the design, governing
-     rules cited by handle, what is out. Facts about systems the project does not own
+     rules cited by handle, what is out, and `Left to plan or build`: what was parked,
+     each with its default if it has one. Facts about systems the project does not own
      go to the findings file, not the spec. Re-read it for placeholders, contradictions
      and anything outside the entry's `Scope`, and fix them.
    - **Commit it and ask your human partner to review the file.** Changes they ask
@@ -227,8 +255,10 @@ the build all follow this section.
      implementer. Never commit while an implementer is working in the same
      worktree: the two commits collide.
 6. **Final review.** When every task row is `done`, dispatch one review agent briefed
-   from `templates/final-review-brief.md` (opus) over the whole branch. Bring its
-   findings to your human partner; the fixes they accept go to one implementer agent,
+   from `templates/final-review-brief.md` (opus) over the whole branch. Decide the
+   findings that have a clear answer yourself and say what you are fixing; bring your
+   human partner only those that would change the spec's design, each with what
+   breaks, the options and your recommendation. The fixes go to one implementer agent,
    briefed with those findings, and are recorded in the review row's note. Then set
    the review row to `done`.
 7. MR or merge as the project does it: Mode 2 at MR (→ `in review`) and at merge
@@ -353,12 +383,15 @@ routinely finds drift, the in-the-moment discipline is what needs fixing.
 - "The input doc is the natural place for this new decision"
 - "It's a little stale, I'll bring it up to date at the end"
 - "The session is ending, but it's all in the transcript"
+- "While we're here, let me settle…"
+- "We need this answer before we can go on"
 
 In order: hand off to this skill · split in place · stop · keep it coarse · replace ·
 one line, pointer to the findings file · write the findings file · dispatch it ·
 the spec holds the decisions, the implementer the code · keep the handle ·
 write it in the cycle folder · the input is frozen, this goes in `trek.md` · update now · a
-transcript is not a record, run Mode 4.
+transcript is not a record, run Mode 4 · check the level, park it and say so · check
+the level: a value or a go-live dependency never blocks this one.
 
 ## Common Mistakes
 
@@ -378,4 +411,5 @@ transcript is not a record, run Mode 4.
 | Spec or plan saved to the single-cycle default paths | The trek's work is scattered; resume cannot find the cycle's files |
 | Bare `plan.md` in every cycle folder | Paths stop naming their cycle, and the mod cannot find the ledger |
 | `Out` left empty | Cycle 1 quietly absorbs cycle 2 halfway through |
-| Detail questions asked during Start | You design cycle 3 before building cycle 1 |
+| A question asked below the current level | Your human partner spends their attention pulling the work back up; at Start, you design cycle 3 before building cycle 1 |
+| A value recorded as an Open question or a `Depends on` | A cycle waits on a setting that could have been filled in and changed later |

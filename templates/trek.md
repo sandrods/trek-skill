@@ -23,8 +23,9 @@ swallowing the next one halfway through>
 
 **Governing:** <handles from Rules and Facts below — e.g. R3, R5, F2>
 
-**Unknowns:** <what this cycle's brainstorm must resolve, including anything waiting
-on third parties>
+**Unknowns:** <what this cycle's brainstorm must resolve: questions whose answer
+changes the cycle's design, including those waiting on third parties. Values (IDs,
+settings) are not unknowns; the build fills them in.>
 
 **Done when:** <how you demonstrate this cycle is finished>
 
@@ -53,8 +54,10 @@ with the cycle that found it. The full account lives in that cycle's findings fi
 
 ## Open questions
 
-<What gates the program rather than one cycle. One line each, with the owner who can
-answer it. Closing one turns it into a rule or a fact and replaces the line with a
-pointer to that handle.>
+<What gates the program rather than one cycle: an answer that changes the cut, or
+without which a cycle cannot be built. One that only blocks going live says so
+("gates cycle 2's release, not its build"). A value is never one. One line each, with
+the owner who can answer it. Closing one turns it into a rule or a fact and replaces
+the line with a pointer to that handle.>
 
 - **Q1** (<owner>) — <question>
