@@ -1,6 +1,6 @@
 # Trek — <program>
 
-**Status:** open · **Started:** <date> · **Sources:** <inputs the cut was made from, as paths>
+**Status:** open · **Shape:** program · **Started:** <date> · **Sources:** <inputs the cut was made from, as paths>
 
 ## Why this cut
 

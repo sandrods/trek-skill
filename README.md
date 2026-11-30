@@ -1,9 +1,10 @@
 # trek
 
 A [Claude Code](https://claude.com/claude-code) skill for a program too large to finish
-in one brainstorm → plan → execute → merge cycle.
+in one brainstorm → plan → execute → merge cycle, and for a single cycle you want built
+with the same discipline.
 
-A **trek** is one program walked in several cycles. The skill cuts the program into
+A **trek** is one program walked in one or several cycles. The skill cuts the program into
 cycles, keeps a record of where the trek stands, and walks each cycle through design,
 plan and build, all three by the skill itself. It exists so that a
 fresh session, weeks in, can read one short file and know what to do next.
@@ -100,8 +101,9 @@ slip. If it keeps finding drift, ask for the update at the moment of the transit
    reports, not diffs. Facts learned go to the cycle's findings file.
 5. Context runs out mid-plan. `/trek handoff`. `/clear`. `/trek continue`. Claude lands
    on `executing` and resumes at the first ledger row not `done`.
-6. All tasks done. One review agent reads the whole branch against the spec; you pick
-   the fixes, one agent makes them. MR opened. Record updated: cycle 1 `in review`.
+6. All tasks done. One review agent reads the whole branch against the spec; Claude
+   fixes what has a clear answer and brings you only what would change the design;
+   one agent makes the fixes. MR opened. Record updated: cycle 1 `in review`.
 7. MR merged. In a fresh session, `/trek continue`. Claude sees the merge: cycle 1
    `done`, findings promoted to one-line facts in `trek.md`. Cycle 2's dependency is
    met, so it dispatches cycle 2. Back to step 3.
@@ -113,6 +115,18 @@ Three things you ever type: `/trek start`, `/trek continue`, `/trek handoff`.
 The `/trek handoff` → `/clear` → `/trek continue` sequence works at any point, not only
 mid-plan. Whenever the session feels heavy, put the trek down and pick it up clean: the
 records are what carry it, not the conversation.
+
+### A single cycle
+
+For work that fits one cycle but is still too big to build in one session's context,
+`/trek start` offers the `single` shape. No cut, no trek line: Claude cuts one branch,
+`treks/<topic>/1-<slug>`, writes a short record on it, and goes straight into the
+cycle's brainstorm. Spec, plan, dispatched implementers, ledger, review and MR are the
+same as above, and so are handoff and resume. The record closes in the MR's last
+commit.
+
+If the brainstorm finds more than one cycle, the trek **grows**: the branch becomes the
+trek line, Claude runs the cut, and the trek continues as a program.
 
 ## Where things live, and where they don't
 

@@ -1,16 +1,26 @@
 ---
 name: trek
-description: Use when asked to start a program too large to finish in one brainstorm-plan-execute-merge cycle — e.g. `/trek start` — or when a brainstorm reports the scope needs decomposing before designing, when a cycle has transitioned (spec committed, plan committed, execution started, MR opened, merged, superseded) and the trek's record is now stale, when a fact about an external system was learned mid-cycle and needs a durable place, when asked to continue or resume a program in a fresh session — e.g. `/trek continue` — or when about to clear or end a session with a program still in flight — e.g. `/trek handoff`.
+description: Use when asked to start a program too large to finish in one brainstorm-plan-execute-merge cycle, or to build a single cycle of work through spec, plan, dispatched implementers and review — e.g. `/trek start` — or when a brainstorm reports the scope needs decomposing before designing, when a cycle has transitioned (spec committed, plan committed, execution started, MR opened, merged, superseded) and the trek's record is now stale, when a fact about an external system was learned mid-cycle and needs a durable place, when asked to continue or resume a program in a fresh session — e.g. `/trek continue` — or when about to clear or end a session with a program still in flight — e.g. `/trek handoff`.
 ---
 
 # Trek
 
 ## Overview
 
-A **trek** is one program walked in several cycles of brainstorm → plan → execute →
-MR → merge. This skill keeps the trek's records: what the cut is, what each cycle is
+A **trek** is one program walked in one or several cycles of brainstorm → plan →
+execute → MR → merge. This skill keeps the trek's records: what the cut is, what each cycle is
 and excludes, what the program has decided and learned, and where it stands. The
 records are read to dispatch the next cycle and to resume in a fresh session.
+
+A trek has one of two **shapes**, chosen at Start:
+
+- **`program`** — several cycles, cut up front, on a trek line. Everything below
+  applies as written.
+- **`single`** — one cycle, the whole trek on that cycle's branch. It exists for the
+  orchestration, not the record: a main session that specs, plans and keeps the
+  ledger while fresh implementers build, so its context stays light. Where `single`
+  differs, the section says so. A `single` trek whose brainstorm finds more than one
+  cycle **grows** into a `program` (see Growth).
 
 Two facts about the records govern everything below:
 
@@ -24,6 +34,8 @@ Two facts about the records govern everything below:
 ## When to Use
 
 - Asked to start a program known to be multi-cycle (`/trek start`)
+- Asked to build one cycle of work through this skill's orchestration (`/trek start`,
+  shape `single`)
 - A brainstorm concludes the scope exceeds one cycle — the safety net for a program
   nobody recognised up front
 - A cycle transitioned and the records no longer reflect reality
@@ -31,8 +43,8 @@ Two facts about the records govern everything below:
 - Asked to continue or resume a program (`/trek continue`), typically in a fresh session
 - About to clear or end a session with a program in flight (`/trek handoff`)
 
-**Not for:** single-cycle work · task tracking within one plan · a roadmap of
-unrelated features.
+**Not for:** a change small enough to make in one session without a spec or a plan ·
+task tracking within one plan · a roadmap of unrelated features.
 
 ## Altitude
 
@@ -98,6 +110,7 @@ Every branch of a trek lives under `treks/<topic>/`, mirroring its folder:
 |---|---|
 | `treks/<topic>/main` | the **trek line**: the records, and every cycle once merged |
 | `treks/<topic>/<n>-<slug>` | one cycle's branch, named as its folder, cut from the trek line |
+| `treks/<topic>/1-<slug>` (shape `single`) | the only branch: cut from the project's main line at Start, it holds the records, the cycle and its build; there is no trek line |
 
 - Only branches under `treks/` are trek branches; no other name is ever read as one.
 - One worktree per branch, so cycles run side by side. A new one goes at
@@ -107,7 +120,8 @@ Every branch of a trek lives under `treks/<topic>/`, mirroring its folder:
   branch, it first moves the session there: find the worktree that has the branch
   checked out, create it if none does, then switch with EnterWorktree (`path`). Reaching
   into another folder by path leaves the session — and the status band — where it was.
-- The trek line merges into the project's own main line as the project does it.
+- The trek line merges into the project's own main line as the project does it. A
+  `single` trek's branch merges the same way, in one MR.
 
 ## `trek.md` — the record
 
@@ -115,8 +129,11 @@ Filled from `templates/trek.md`. Sections are fixed: header · why this cut · c
 rules · facts · open questions. No maintenance instructions inside the file; this
 skill holds them.
 
-- **Header:** program status (`open` · `closed`), start date, sources.
+- **Header:** program status (`open` · `closed`), shape (`program` · `single`), start
+  date, sources.
 - **Why this cut:** 2–4 sentences on these boundaries and the alternatives rejected.
+  A `single` trek has none, and no Rules or Facts either (`templates/trek-single.md`):
+  its decisions live in its spec, its facts in its findings file. Growth adds them.
 - **One entry per cycle, at cut resolution.** Status in the heading. Fields: goal in
   one sentence, scope, out, depends on, governing rules by handle, unknowns, done
   when, artifacts (cycle folder · branch · MR). An in-flight cycle may carry a `Next`
@@ -196,7 +213,8 @@ Cycle-scoped content never leaves it.
 
 Invoked with `start` (also `new` / `create`), or when a brainstorm's scope check finds
 several cycles where one was expected. It is a brainstorm at the altitude of the cut:
-it understands the problem just enough to cut it, and stops there.
+it understands the problem just enough to cut it, and stops there. A `single` trek
+does not stop: it goes on into its cycle.
 
 1. **Read the sources** — the request, any written input, the repo. Copy an
    out-of-repo or gitignored input into the trek folder.
@@ -204,8 +222,10 @@ it understands the problem just enough to cut it, and stops there.
    level (see Altitude). Every field in `templates/trek.md` is answerable without
    knowing how anything gets built. A question about how a cycle works, or about a
    value, is parked in that cycle's `Unknowns` (or left to its build), never asked.
-3. **Present 2–3 candidate cuts** with trade-offs and a recommendation. Where you cut
-   is a design decision; get approval before writing.
+3. **Choose the shape.** If one cycle covers the work, say so and recommend `single`;
+   on approval, follow **Start, shape `single`** below. Otherwise **present 2–3
+   candidate cuts** with trade-offs and a recommendation. Where you cut is a design
+   decision; get approval before writing.
 4. **Cut the trek line** `treks/<topic>/main` from the project's main line, in its
    worktree, and move the session there (see Branches).
 5. **Write `trek.md`** from the template, status `open`, and **`log.md`** with its
@@ -213,6 +233,18 @@ it understands the problem just enough to cut it, and stops there.
 6. **Commit** the folder on the trek line.
 7. **STOP.** Do not dispatch cycle 1. Starting a cycle is a separate decision and a
    separate brainstorm.
+
+### Start, shape `single`
+
+After steps 1–3:
+
+1. **Cut `treks/<topic>/1-<slug>`** from the project's main line, in its worktree, and
+   move the session there (see Branches).
+2. **Write `trek.md`** from `templates/trek-single.md`, status `open`, shape `single`,
+   with the one cycle entry; **`log.md`** with its first line; and `cycles/1-<slug>/`
+   with its findings file (Dispatching step 1).
+3. **Commit** them on the branch.
+4. **Go on into Dispatching step 2.** No stop: starting this cycle is what was asked.
 
 ## Dispatching a Cycle
 
@@ -242,7 +274,8 @@ the build all follow this section.
    `templates/plan.md`. Commit it, run Mode 2 (status → `plan`), and ask your human
    partner to approve it.
 5. **Build.** Once the plan is approved, cut `treks/<topic>/<n>-<slug>` from the trek
-   line in a worktree of its own, move the session there, run Mode 2 (→ `executing`), and work the ledger top to bottom:
+   line in a worktree of its own (a `single` trek is already on it), move the session
+   there, run Mode 2 (→ `executing`), and work the ledger top to bottom:
    - Dispatch **one fresh implementer agent per task**, briefed from
      `templates/implementer-brief.md` (sonnet unless the project says otherwise).
      Never implement a task in the main session: keeping its context light is the
@@ -262,7 +295,26 @@ the build all follow this section.
    briefed with those findings, and are recorded in the review row's note. Then set
    the review row to `done`.
 7. MR or merge as the project does it: Mode 2 at MR (→ `in review`) and at merge
-   (→ `done`).
+   (→ `done`). A `single` trek merges into the project's main line, so it records its
+   end before merging: see Mode 2, `single` trek approved to merge.
+
+### Growth
+
+A `single` trek's brainstorm (Dispatching step 2) may find the work is more than one
+cycle. That is the scope check firing: the brainstorm does not decompose it.
+
+1. **Stop the brainstorm.** Commit the draft spec as it is; it is an input to the cut.
+2. **Rename the branch** `treks/<topic>/1-<slug>` to `treks/<topic>/main`: it becomes
+   the trek line, records included. The worktree may keep its path.
+3. **Run Start from step 2** at the Program level, with what the brainstorm learned:
+   boundary questions, candidate cuts, approval. The cycle that was being brainstormed
+   becomes one of the new cycles, or is superseded by them.
+4. **Rewrite `trek.md`** from `templates/trek.md`, shape `program`; keep every handle and
+   cycle number already given. Log the growth and the cut.
+5. **Commit, then STOP**, as Start does.
+
+Growth is possible until Build starts. Once building, a cycle that turns out too big is
+finished as specified and the rest goes into a new trek.
 
 There is no review agent per task. A wrong turn early in the plan is caught by the
 implementer's own tests, by your reading of each report, and finally by the review.
@@ -280,6 +332,11 @@ commit as the work that caused the transition**, never separately.
 | cycle superseded | status → `superseded` + why; re-cut dependents' `Depends on` | one line per change |
 | rule / fact / question added or superseded outside a merge | the line, or the handle's body replaced with its pointer | one line |
 | last cycle `done` or `superseded` | program status → `closed` | one line |
+| `single` trek approved to merge | in the branch's last commit before the merge: status → `done`, program → `closed`, remove `Next` | one line, "closed at merge" |
+
+A `single` trek has nothing to promote at merge: its findings file is the record of its
+facts, and On close below reports what outlives it. If its MR is abandoned after the
+closing commit, Handoff finds a `closed` record on an unmerged branch and reports it.
 
 After a merge and after close, remove the worktree that is done (below).
 
@@ -297,7 +354,8 @@ and removes them; nothing else does either.
   session to the trek line's worktree, then remove the cycle's worktree and delete the
   cycle branch, local and remote (the MR may already have deleted the remote one).
 - **At close**, once `closed` is committed: move the session out to the project's main
-  checkout, then remove the trek line's worktree. The branch `treks/<topic>/main` stays
+  checkout, then remove the trek line's worktree (a `single` trek's branch worktree,
+  once merged). The branch `treks/<topic>/main` stays
   until it has merged into the project's main line.
 - Never remove a worktree with uncommitted changes or unpushed commits, nor one another
   session is working in: report it and stop.
@@ -310,7 +368,7 @@ which. Read that trek's `trek.md` — only `trek.md`; open a cycle folder only f
 cycle you land on. Act on the **highest row of this table that any cycle matches** —
 an in-flight cycle always outranks starting a new one — and **move the session first**
 (see Branches): to the executing cycle's branch for `executing`, to the trek line for
-every other row:
+every other row (a `single` trek: to its one branch for every row):
 
 | Highest cycle status found | Next action |
 |---|---|
@@ -323,7 +381,9 @@ every other row:
 
 A session can die between the work and the record: before resuming, glance at `git
 log` and branch state for a transition the record missed — if one exists, fix the
-record first (Mode 2), then resume.
+record first (Mode 2), then resume. A `single` trek found `in review` with its MR
+merged missed its closing commit: record it on the project's main line, as the project
+lands small changes.
 
 ## Mode 4 — Handoff
 
@@ -353,7 +413,8 @@ routinely finds drift, the in-the-moment discipline is what needs fixing.
 
 ## Rules
 
-- **Brainstorming detects; this skill cuts.** Never decompose inside a brainstorm.
+- **Brainstorming detects; this skill cuts.** Never decompose inside a brainstorm; in a
+  `single` trek, detecting is what triggers Growth.
 - **One trek per program, always flat.** A cycle too large for its own brainstorm
   splits its entry in place. Never a second `trek.md`, never nested. Depth is 1.
 - **`trek.md` is replaced, `log.md` is appended.** No section of the record is
@@ -385,13 +446,16 @@ routinely finds drift, the in-the-moment discipline is what needs fixing.
 - "The session is ending, but it's all in the transcript"
 - "While we're here, let me settle…"
 - "We need this answer before we can go on"
+- "It's only one cycle, I'll build it here without the skill"
+- "The single cycle grew, I'll just make the spec bigger"
 
 In order: hand off to this skill · split in place · stop · keep it coarse · replace ·
 one line, pointer to the findings file · write the findings file · dispatch it ·
 the spec holds the decisions, the implementer the code · keep the handle ·
 write it in the cycle folder · the input is frozen, this goes in `trek.md` · update now · a
 transcript is not a record, run Mode 4 · check the level, park it and say so · check
-the level: a value or a go-live dependency never blocks this one.
+the level: a value or a go-live dependency never blocks this one · start a `single`
+trek · stop the brainstorm and grow.
 
 ## Common Mistakes
 
@@ -413,3 +477,5 @@ the level: a value or a go-live dependency never blocks this one.
 | `Out` left empty | Cycle 1 quietly absorbs cycle 2 halfway through |
 | A question asked below the current level | Your human partner spends their attention pulling the work back up; at Start, you design cycle 3 before building cycle 1 |
 | A value recorded as an Open question or a `Depends on` | A cycle waits on a setting that could have been filled in and changed later |
+| One-cycle work built without the skill | The main session builds, its context blows, and nothing on disk lets a fresh session resume |
+| A `single` trek's spec grown to hold several cycles | One MR nobody can review, and no record of what was deferred |
